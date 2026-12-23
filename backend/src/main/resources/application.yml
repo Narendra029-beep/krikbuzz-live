@@ -1,0 +1,49 @@
+server:
+  port: ${SERVER_PORT:8080}
+  error:
+    include-message: never
+  tomcat:
+    max-http-form-post-size: 16KB
+    connection-timeout: 10s
+spring:
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/krikbuzz}
+    username: ${SPRING_DATASOURCE_USERNAME:krikbuzz}
+    password: ${SPRING_DATASOURCE_PASSWORD:}
+    hikari:
+      maximum-pool-size: 20
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  data:
+    redis:
+      host: ${SPRING_DATA_REDIS_HOST:localhost}
+      port: ${SPRING_DATA_REDIS_PORT:6379}
+      password: ${SPRING_DATA_REDIS_PASSWORD:}
+      connect-timeout: 1s
+      timeout: 1s
+  task:
+    scheduling:
+      pool:
+        size: 4
+  jackson:
+    deserialization:
+      fail-on-unknown-properties: true
+  servlet:
+    multipart:
+      max-request-size: 16KB
+app:
+  allowed-origins: ${APP_ALLOWED_ORIGINS:http://localhost:5173,http://localhost:8080,http://localhost}
+  admin-email: ${APP_ADMIN_EMAIL:}
+  admin-password: ${APP_ADMIN_PASSWORD:}
+  simulation-enabled: ${APP_SIMULATION_ENABLED:true}
+  delivery-ms: ${APP_DELIVERY_MS:2000}
+  redis-enabled: ${APP_REDIS_ENABLED:true}
+  token-hours: ${APP_TOKEN_HOURS:12}
+  ai:
+    key: ${GEMINI_API_KEY:}
+    model: ${GEMINI_MODEL:gemini-2.5-flash}
+logging:
+  level:
+    org.springframework.security.config.annotation.authentication.configuration.InitializeUserDetailsBeanManagerConfigurer: ERROR

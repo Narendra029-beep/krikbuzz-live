@@ -114,7 +114,7 @@ public final class Cricket {
       return NAMES[2 - innings];
     }
 
-    public List<Team> getTeams() {
+    @com.fasterxml.jackson.annotation.JsonProperty(access=com.fasterxml.jackson.annotation.JsonProperty.Access.READ_ONLY) public List<Team> getTeams() {
       return TEAMS;
     }
 
@@ -335,3 +335,4 @@ public final class Cricket {
     return distance == 0 ? 10 : distance == 1 ? 3 : 0;
   }
 }
+
