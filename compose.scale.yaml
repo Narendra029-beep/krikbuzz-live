@@ -1,0 +1,11 @@
+# Add to local or production configuration. Sessions and locks are shared in PostgreSQL.
+# docker compose -f compose.yaml -f compose.scale.yaml up --build -d
+services:
+  backend2:
+    extends:
+      file: compose.yaml
+      service: backend
+  proxy:
+    environment:
+      BACKEND_UPSTREAMS: backend:8080 backend2:8080
+    depends_on: [backend, backend2, frontend]

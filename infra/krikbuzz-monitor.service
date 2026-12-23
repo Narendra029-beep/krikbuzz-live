@@ -1,0 +1,21 @@
+# Example installation: copy to /etc/systemd/system/ after replacing paths/domain/user.
+# This logs to the journal; it does not send notifications or claim future uptime.
+[Unit]
+Description=Krikbuzz API and simulator health monitor
+After=network-online.target docker.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=krikbuzz
+WorkingDirectory=/opt/krikbuzz-live
+ExecStart=/usr/bin/python3 /opt/krikbuzz-live/scripts/health_monitor.py --base https://cricket.example.com --interval 10
+Restart=always
+RestartSec=5
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

@@ -16,4 +16,8 @@ test-results/
 __pycache__/
 .DS_Store
 local-secrets/
+artifacts/*pid*.txt
+artifacts/*runtime*.txt
+*.tsbuildinfo
+*.pid
 

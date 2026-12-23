@@ -1,0 +1,30 @@
+{$SITE_ADDRESS::80} {
+	encode zstd gzip
+	request_body {
+		max_size 64KB
+	}
+	header {
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+		X-Frame-Options DENY
+		Permissions-Policy "camera=(), geolocation=()"
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' ws: wss:; font-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
+		-Server
+	}
+	@backend path /api/* /ws
+	handle @backend {
+		reverse_proxy {$BACKEND_UPSTREAMS:backend:8080} {
+			lb_policy round_robin
+			health_uri /api/health
+			health_interval 5s
+			health_timeout 2s
+			lb_try_duration 3s
+			lb_try_interval 100ms
+			stream_close_delay 5m
+		}
+	}
+	handle {
+		reverse_proxy frontend:80
+	}
+}

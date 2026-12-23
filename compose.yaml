@@ -1,0 +1,105 @@
+name: krikbuzz-live
+
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+x-backend: &backend
+  build: ./backend
+  restart: unless-stopped
+  init: true
+  environment: &backend-env
+    SERVER_PORT: "8080"
+    SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/krikbuzz
+    SPRING_DATASOURCE_USERNAME: krikbuzz
+    SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:-local-development-only}
+    SPRING_DATA_REDIS_HOST: redis
+    SPRING_DATA_REDIS_PORT: "6379"
+    SPRING_DATA_REDIS_PASSWORD: ${REDIS_PASSWORD:-local-development-only}
+    APP_ALLOWED_ORIGINS: ${APP_ALLOWED_ORIGINS:-http://localhost:8080}
+    APP_SIMULATION_ENABLED: ${APP_SIMULATION_ENABLED:-true}
+    APP_DELIVERY_MS: ${APP_DELIVERY_MS:-2000}
+    APP_REDIS_ENABLED: ${APP_REDIS_ENABLED:-true}
+    APP_TOKEN_HOURS: ${APP_TOKEN_HOURS:-12}
+    APP_ADMIN_EMAIL: ${APP_ADMIN_EMAIL:-}
+    APP_ADMIN_PASSWORD: ${APP_ADMIN_PASSWORD:-}
+    GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+    GEMINI_MODEL: ${GEMINI_MODEL:-gemini-2.5-flash}
+    APP_AI_DAILY_LIMIT: ${APP_AI_DAILY_LIMIT:-0}
+    VAPID_PUBLIC_KEY: ${VAPID_PUBLIC_KEY:-}
+    VAPID_PRIVATE_KEY: ${VAPID_PRIVATE_KEY:-}
+    VAPID_SUBJECT: ${VAPID_SUBJECT:-mailto:operator@example.com}
+    JAVA_TOOL_OPTIONS: -XX:MaxRAMPercentage=70 -XX:+ExitOnOutOfMemoryError
+  depends_on:
+    postgres:
+      condition: service_healthy
+    redis:
+      condition: service_healthy
+  expose: ["8080"]
+  logging: *logging
+  mem_limit: 768m
+  cpus: 1.5
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: krikbuzz
+      POSTGRES_USER: krikbuzz
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-local-development-only}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U krikbuzz -d krikbuzz"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    logging: *logging
+    mem_limit: 768m
+  redis:
+    image: redis:7.4-alpine
+    restart: unless-stopped
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD:-local-development-only}
+    command: ["sh", "-c", "exec redis-server --appendonly yes --requirepass \"$$REDIS_PASSWORD\""]
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "REDISCLI_AUTH=\"$$REDIS_PASSWORD\" redis-cli ping | grep -q PONG"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    logging: *logging
+    mem_limit: 256m
+  backend:
+    <<: *backend
+  frontend:
+    build: ./frontend
+    restart: unless-stopped
+    expose: ["80"]
+    logging: *logging
+    mem_limit: 128m
+  proxy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports:
+      - "${HTTP_PORT:-8080}:80"
+    environment:
+      SITE_ADDRESS: ":80"
+      BACKEND_UPSTREAMS: backend:8080
+    volumes:
+      - ./infra/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on: [backend, frontend]
+    logging: *logging
+    mem_limit: 128m
+
+volumes:
+  postgres_data:
+  redis_data:
+  caddy_data:
+  caddy_config:

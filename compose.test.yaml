@@ -1,0 +1,10 @@
+# Local-only two-instance verification; never use this port overlay in production.
+# docker compose -f compose.yaml -f compose.scale.yaml -f compose.test.yaml up -d
+services:
+  backend:
+    ports: ["127.0.0.1:18080:8080"]
+  backend2:
+    ports: ["127.0.0.1:18081:8080"]
+  proxy:
+    ports: !override
+      - "127.0.0.1:8082:80"
