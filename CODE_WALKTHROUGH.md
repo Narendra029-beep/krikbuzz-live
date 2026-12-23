@@ -22,6 +22,7 @@ Paths below are relative to the repository. Read the classes alongside this guid
 | `EventSignal.java`, `RedisRelay.java` | Commit/distribution wake signals and Redis relay; database reconciliation remains authoritative |
 | `AiProvider.java`, `GeminiProvider.java` | Structured provider abstraction, real HTTP integration, timeout, shared daily allowance and circuit cooldown |
 | `AiService.java` | Grounded question answers, local plus structured moderation, durable asynchronous commentary retries |
+| `InningsSummaryWorker.java` | Durable leased summary jobs; model-curated highlight order and fixed openers; server renders exactly three stored facts |
 | `PushNotifications.java` | Public push configuration, authenticated subscriptions, endpoint/key validation, per-device scan cursors, durable wicket jobs, bounded delivery retries and expired-subscription removal |
 | `Json.java` | Shared Jackson serialization of persisted state and events |
 

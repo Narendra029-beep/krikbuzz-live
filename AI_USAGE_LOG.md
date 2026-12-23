@@ -8,7 +8,7 @@ Important instruction summary: build a Java 21/Spring Boot + React cricket centr
 
 Gemini is the configured primary provider through a server-side abstraction. Model selection uses `GEMINI_MODEL`; credentials use `GEMINI_API_KEY`. Provider traffic additionally requires `APP_AI_DAILY_LIMIT` greater than zero. This defaults to zero to avoid unauthorized charges. No real Gemini request was authorized by providing credentials during the initial build; live provider checks must remain BLOCKED until executed.
 
-The score stream never waits for AI. Commentary has a fact-based deterministic fallback; metadata distinguishes fallback from model enrichment. Moderation fails closed if real provider approval cannot be obtained. Ask answers use verified server facts and refuse unsupported questions. Summaries identify their actual source.
+The score stream never waits for AI. Commentary has a fact-based deterministic fallback; the model currently selects verified sentence variants, labeled `ai-selected`, rather than generating unrestricted prose. Moderation fails closed if real provider approval cannot be obtained. Ask optionally uses structured model intent selection, then renders verified server facts and refuses unsupported questions. A durable summary worker lets the provider curate three recorded highlight identifiers and a fixed opener; the server renders their actual values. Summaries distinguish `deterministic` from `ai-curated-verified-facts`. These constrained forms deliberately limit expressive prose to prevent invented claims.
 
 ## Limitations and quota
 

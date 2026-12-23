@@ -16,6 +16,7 @@ Production uses PostgreSQL with Flyway-managed schema and persistent Compose vol
 | event_outbox | Durable committed event payloads, ordered identity and match index |
 | commentary_jobs | One job per ball, attempts/status/availability; ball FK |
 | innings_summaries | One persisted summary per cycle/innings |
+| innings_summary_jobs | One durable AI curation job per summary; bounded attempts and recovery lease |
 | push_subscriptions | Unique endpoint, user FK, validated browser keys, last scanned delivery |
 | push_jobs | Unique subscription/sequence; status, attempts and retry time; cascade on unsubscribe |
 
@@ -27,6 +28,6 @@ Flyway runs at startup. Never edit applied production migrations; add the next n
 
 ## Backups and growth
 
-Use `scripts/backup.ps1` (or the documented `pg_dump` command in `DEPLOYMENT.md`) for a consistent logical dump. Store encrypted backups off the host; test restores into a new database before promotion. Back up Redis only for operational convenience: match truth remains in PostgreSQL.
+Use `scripts/backup.sh` (see `DEPLOYMENT.md`) for a consistent logical dump. Store encrypted backups off the host; test restores into a new database before promotion. Back up Redis only for operational convenience: match truth remains in PostgreSQL.
 
 At a two-second interval, 43,200 deliveries are generated daily. Actual row size depends on the embedded score snapshot, outbox copies, indexes and commentary. At an illustrative combined 12 KB per delivery this is about 518 MB/day, or 15.6 GB per 30 days before WAL/backups. This is a capacity assumption, not a measurement. Run `pg_total_relation_size` in the real deployment and budget space for multiple copies. No history purge is enabled; replay data must never disappear silently.

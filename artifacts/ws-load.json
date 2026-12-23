@@ -1,0 +1,39 @@
+{
+  "startedAt": "2026-12-23T12:16:52.079083+05:30",
+  "baseUrl": "http://localhost:8080",
+  "websocketBases": [
+    "ws://localhost:8080",
+    "ws://localhost:8081"
+  ],
+  "clients": 50,
+  "requestedDurationSeconds": 120.0,
+  "elapsedSeconds": 120.9,
+  "startSeq": 22,
+  "endSeq": 77,
+  "committedDeliveries": 55,
+  "expectedDeliveries": 2750,
+  "observedDeliveries": 2750,
+  "missingDeliveries": 0,
+  "duplicateDeliveries": 0,
+  "outOfOrderDeliveries": 0,
+  "connectionErrors": 0,
+  "plannedReconnections": 5,
+  "startupError": null,
+  "generationInterval": {
+    "samples": 54,
+    "medianMs": 2102.08,
+    "maximumMs": 4328.59
+  },
+  "latency": {
+    "samples": 2740,
+    "medianMs": 158.94,
+    "p95Ms": 514.8,
+    "p99Ms": 3398.67,
+    "maximumMs": 3434.19,
+    "clockOffsetMs": 0,
+    "note": "Timestamp-to-client receipt. Synchronize client/server clocks; replay excluded."
+  },
+  "errors": [],
+  "passed": true,
+  "liveLatencyPassed": false
+}

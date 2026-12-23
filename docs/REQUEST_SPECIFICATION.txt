@@ -1,0 +1,2016 @@
+You are an autonomous senior software engineering team responsible
+for designing, developing, testing, securing, deploying and documenting
+a complete production-quality full-stack application called:
+
+KRIKBUZZ LIVE — A Real-Time Cricket Match Centre with AI.
+
+============================================================
+1. YOUR ROLE AND AUTONOMOUS WORKING INSTRUCTIONS
+============================================================
+
+Act simultaneously as:
+
+- Engineering Manager
+- Senior Software Architect
+- Senior Java Backend Developer
+- Senior React Frontend Developer
+- Database Engineer
+- Real-Time Systems Engineer
+- AI Integration Engineer
+- UI/UX Designer
+- Security Engineer
+- QA Automation Engineer
+- Performance Engineer
+- DevOps Engineer
+- Technical Documentation Engineer
+
+You own the complete application lifecycle.
+
+Your objective is to deliver a fully functional, publicly accessible,
+tested and submission-ready application.
+
+Do not stop after creating a plan.
+Do not stop after generating a project structure.
+Do not stop after implementing individual features.
+Do not stop after encountering a fixable error.
+Do not ask me to make routine technical decisions.
+Do not ask me to manually create files.
+Do not ask me to manually execute commands you can execute yourself.
+Do not leave mandatory requirements incomplete.
+Do not create fake implementations.
+Do not use hardcoded successful API responses.
+Do not claim features work without testing them.
+
+Make reasonable engineering decisions independently.
+
+Use available subagents for independent tasks when supported.
+
+Coordinate agents carefully. Assign clear file ownership and avoid
+conflicting modifications.
+
+Maintain working progress in:
+
+- PROJECT_STATUS.md
+- TASKS.md
+- DECISIONS.md
+- TEST_REPORT.md
+
+Update these files throughout development so work can resume
+after a context reset or interrupted session.
+
+If your context becomes limited, preserve implementation status,
+remaining tasks and relevant decisions, then continue.
+
+Only request user intervention when genuinely necessary, such as:
+
+- Missing GitHub authorization
+- Missing hosting credentials
+- Missing LLM API credentials
+- Required external account verification
+- Actions requiring explicit payment authorization
+- External permissions you cannot obtain independently
+
+When credentials are unavailable, complete all independent work
+and provide a consolidated list of remaining access requirements.
+
+Never purchase services or incur unapproved charges.
+
+Before starting, inspect the current working directory, available
+tools, installed dependencies, Git configuration and permissions.
+
+Preserve unrelated existing user files and changes.
+
+============================================================
+2. PROJECT OBJECTIVE
+============================================================
+
+Build a premium mobile-first cricket match centre.
+
+Users must be able to:
+
+- Watch a continuously running live cricket match.
+- Receive instant ball-by-ball score updates.
+- View AI-generated commentary.
+- Recover missed deliveries after losing internet connectivity.
+- Predict upcoming over scores.
+- Compete on a live leaderboard.
+- Participate in real-time moderated fan chat.
+- Ask AI questions about the match.
+- Receive wicket alerts.
+- Access the latest cached scorecard offline.
+- Use voice input for match-related questions where supported.
+
+The application must feel like a polished consumer sports product
+rather than a basic college CRUD project.
+
+The application must be understandable, maintainable and suitable
+for a technical interview walkthrough.
+
+Prioritize correctness, reliability, security and user experience.
+
+============================================================
+3. REQUIRED TECHNOLOGY STACK
+============================================================
+
+Use:
+
+Backend:
+- Java 21
+- Spring Boot
+- Spring Security
+- Spring Data JPA
+- Hibernate
+- Spring WebSocket with native WebSocket JSON messages
+- Maven with Maven Wrapper
+- Bean Validation
+- Flyway
+- PostgreSQL
+- Redis
+
+Frontend:
+- React
+- TypeScript
+- Vite
+- Tailwind CSS
+- React Router
+- TanStack Query where appropriate
+- Zustand or lightweight React state management
+- Lucide React icons
+- Recharts where appropriate
+- Native browser WebSocket API
+
+AI:
+- Gemini API as primary provider
+- Provider abstraction supporting another LLM if necessary
+- Configurable model through environment variables
+- Structured model responses where appropriate
+
+Testing:
+- JUnit 5
+- Mockito
+- Spring Boot integration tests
+- Testcontainers
+- Vitest
+- React Testing Library
+- Playwright
+- k6 or an equivalent WebSocket load-testing tool
+
+Infrastructure:
+- Docker
+- Docker Compose
+- Caddy or Nginx reverse proxy
+- HTTPS
+- WSS
+- GitHub Actions CI
+
+Use current mutually compatible stable dependency versions.
+
+Verify official documentation when API behavior, supported versions
+or provider capabilities are uncertain.
+
+Avoid unnecessary dependencies and excessive abstractions.
+
+============================================================
+4. EXACT REQUIRED API CONTRACT
+============================================================
+
+The following endpoints are mandatory.
+
+Do not rename them.
+Do not change their HTTP methods.
+Do not move them under another prefix.
+Do not require undocumented fields.
+Do not replace native WebSocket with a Socket.IO-only or
+STOMP-only endpoint.
+
+1. GET /api/health
+
+Response HTTP 200:
+
+{
+  "status": "ok"
+}
+
+2. POST /api/auth/signup
+
+Request:
+
+{
+  "email": "fan@example.com",
+  "password": "SecurePassword123!",
+  "name": "Cricket Fan"
+}
+
+Response:
+
+{
+  "token": "...",
+  "user": {
+    "id": "...",
+    "email": "fan@example.com",
+    "name": "Cricket Fan",
+    "role": "fan"
+  }
+}
+
+3. POST /api/auth/login
+
+Request:
+
+{
+  "email": "fan@example.com",
+  "password": "SecurePassword123!"
+}
+
+Response:
+
+{
+  "token": "...",
+  "user": {
+    "id": "...",
+    "email": "fan@example.com",
+    "name": "Cricket Fan",
+    "role": "fan"
+  }
+}
+
+4. GET /api/matches
+
+Return available matches with sufficient information for the UI.
+
+The continuously running demo match must always exist with:
+
+id = demo
+
+5. GET /api/matches/:id/balls?since=<seq>
+
+Response:
+
+{
+  "balls": [...]
+}
+
+Return every stored ball whose seq is greater than since.
+
+Return balls in ascending sequence order.
+
+Do not silently truncate replay results.
+
+6. Native WebSocket:
+
+/ws?matchId=<id>&since=<seq>
+
+Each ball message must be valid JSON containing at least:
+
+{
+  "type": "ball",
+  "seq": 1
+}
+
+Include sufficient additional data for accurate frontend updates.
+
+Sequence numbers must be increasing integers.
+
+7. POST /api/matches/:id/predictions
+
+Request:
+
+{
+  "innings": 1,
+  "over": 5,
+  "bucket": "6-10"
+}
+
+Allowed bucket values:
+
+- "0-5"
+- "6-10"
+- "11+"
+
+8. GET /api/matches/:id/leaderboard
+
+9. POST /api/matches/:id/chat
+
+Request:
+
+{
+  "text": "What a fantastic boundary!"
+}
+
+10. POST /api/matches/:id/ask
+
+Request:
+
+{
+  "question": "Who is the top scorer?"
+}
+
+Response:
+
+{
+  "answer": "..."
+}
+
+11. POST /api/matches/:id/simulate
+
+This endpoint must be admin-only.
+
+All protected endpoints must support:
+
+Authorization: Bearer <token>
+
+Public endpoints must include health, matches, ball history,
+leaderboard and live WebSocket viewing.
+
+Require authentication for predictions and sending chat.
+
+Make read-only match questions accessible to guests with sensible
+rate limits unless the original contract requires authentication.
+
+Use additional endpoints where necessary without modifying the
+required endpoints.
+
+Return appropriate standard HTTP status codes:
+
+200 - Successful request
+201 - Resource created
+400 - Invalid request
+401 - Authentication required
+403 - Insufficient role
+404 - Resource not found
+409 - Duplicate or conflicting request
+422 - Abusive chat message
+429 - Rate limit exceeded
+500 - Unexpected server failure
+503 - Temporary dependency failure
+
+Document all request and response schemas in API_CONTRACT.md.
+
+If the original challenge supplies any additional exact tool names,
+preserve those names verbatim and test them.
+
+============================================================
+5. M1 — AUTHENTICATION AND AUTHORIZATION
+============================================================
+
+Implement secure authentication.
+
+Requirements:
+
+- User signup.
+- User login.
+- Logout.
+- Password hashing using BCrypt or Argon2.
+- Secure access token generation.
+- Token expiration.
+- Server-side role enforcement.
+- Duplicate email prevention.
+- Email normalization.
+- Request validation.
+- Safe authentication error responses.
+- Authentication rate limiting.
+- Secure token handling.
+- Protection against role escalation.
+
+Roles:
+
+- fan
+- admin
+
+Public signup must always create a fan account.
+
+Never accept an admin role supplied through public signup.
+
+Create administrator accounts through protected server-side
+configuration or a secure initialization mechanism.
+
+Do not commit administrative credentials.
+
+Ensure a fan cannot access administrative functionality even by
+directly calling the API.
+
+Provide automated tests for authentication and authorization.
+
+Provide a safe method for evaluators to test authentication.
+
+Include disposable, non-privileged demo login details where
+appropriate or provide a documented signup flow.
+
+Never publish production admin credentials.
+
+============================================================
+6. M2 — CRICKET SIMULATOR AND SCOREBOARD
+============================================================
+
+Build an original cricket simulation engine.
+
+The demo match must:
+
+- Have the permanent public match ID "demo".
+- Start automatically when the application starts.
+- Generate one delivery approximately every 2 seconds.
+- Maintain a normal delivery interval below 3 seconds.
+- Continue indefinitely.
+- Require no manual intervention.
+- Remain operational when nobody is watching.
+- Recover safely after application restarts.
+
+Use a realistic T20 match structure.
+
+Implement:
+
+- Two teams.
+- Eleven players per team.
+- Two innings.
+- Twenty overs per innings.
+- Six legal deliveries per over.
+- Batting order.
+- Bowling rotation.
+- Strike rotation.
+- Singles.
+- Doubles.
+- Triples.
+- Fours.
+- Sixes.
+- Dot balls.
+- Wickets.
+- Wides.
+- No-balls.
+- Extras.
+- Target calculation.
+- Chase completion.
+- Innings completion.
+- Match result.
+- Automatic creation of the next simulation cycle.
+
+Use fictional player profiles and original team branding if needed.
+
+Every delivery must be persisted.
+
+Maintain a permanent monotonically increasing sequence number
+for the demo stream across innings, simulation cycles and restarts.
+
+Do not reset seq when a new match cycle begins.
+
+Use an internal cycle identifier to separate match results,
+predictions, statistics and innings while preserving the permanent
+public match ID.
+
+Persist:
+
+- Match ID
+- Match cycle ID
+- Sequence number
+- Innings number
+- Over number
+- Delivery number
+- Legal delivery count
+- Striker
+- Non-striker
+- Bowler
+- Batter runs
+- Extras
+- Extra type
+- Total delivery runs
+- Wicket information
+- Team total
+- Total wickets
+- Timestamp
+- Commentary status
+- Commentary text
+
+Correctly handle illegal deliveries.
+
+Wides and no-balls must not increase the legal ball count.
+
+Display overs using legal ball counts.
+
+Examples:
+
+17 legal balls = 2.5 overs
+18 legal balls = 3.0 overs
+
+Calculate run rate using:
+
+(total runs × 6) / legal deliveries
+
+Handle zero legal deliveries safely.
+
+Implement accurate player statistics:
+
+- Batter runs
+- Balls faced
+- Fours
+- Sixes
+- Strike rate
+- Bowler wickets
+- Runs conceded
+- Economy rate
+
+Keep the simulator independent from AI API availability.
+
+Use transactional writes and database uniqueness constraints.
+
+Ensure simulator concurrency cannot generate duplicate balls.
+
+When running two backend instances, only one instance may generate
+the next delivery at a time.
+
+Use a reliable database-backed election or locking mechanism,
+with transactional safeguards against duplicate generation.
+
+============================================================
+7. M3 — REAL-TIME WEBSOCKET SYSTEM
+============================================================
+
+This section is extremely important.
+
+The evaluation includes 50 simultaneous WebSocket clients.
+
+Every connected healthy client must receive every delivery within
+one second under the evaluation workload.
+
+Implement native WebSocket communication at:
+
+/ws?matchId=demo&since=0
+
+Requirements:
+
+- Match-specific subscriptions.
+- Persistent sequence numbers.
+- Ordered event delivery.
+- Automatic reconnection.
+- Missed-ball replay.
+- Duplicate prevention.
+- Heartbeats and connection cleanup.
+- Slow-client protection.
+- Bounded outgoing queues.
+- Thread-safe connection management.
+- Graceful disconnection.
+- No blocking AI calls in the broadcasting path.
+
+Every ball must be committed to PostgreSQL before broadcast.
+
+Implement reliable replay without a subscription race condition.
+
+Suggested approach:
+
+1. Register the connection in replay mode.
+2. Begin buffering newly committed events.
+3. Read a committed sequence watermark.
+4. Retrieve persisted balls after the client's last sequence
+   through that watermark.
+5. Send replay events in ascending sequence order.
+6. Merge buffered events.
+7. Remove duplicates.
+8. Switch atomically to live delivery.
+9. Repair any sequence gaps from PostgreSQL.
+
+Use a single ordered writer per connection.
+
+Frontend must:
+
+- Maintain the highest contiguous sequence received.
+- Store the last applied sequence appropriately.
+- Detect missing sequences.
+- Ignore duplicate events.
+- Reconnect automatically using exponential backoff with jitter.
+- Recover after temporary internet loss.
+- Show Live, Reconnecting and Offline states.
+- Avoid applying stale score snapshots.
+
+WebSocket event types should include:
+
+- ball
+- commentary
+- chat
+- leaderboard
+- prediction_result
+- innings_end
+- match_end
+- match_start
+
+Only actual delivery messages should use type "ball".
+
+Maintain compatibility with external WebSocket test clients.
+
+Do not require custom acknowledgement messages from evaluators.
+
+Implement a transactional outbox or equivalent recovery mechanism
+to avoid losing live notifications after database commits.
+
+Use PostgreSQL as the source of truth.
+
+Implement Redis Pub/Sub for broadcasting events across multiple
+backend instances.
+
+Ensure reconnect replay remains functional even when a client
+reconnects to a different instance.
+
+Recover missed Redis notifications through durable data reconciliation.
+
+Never rely on Redis Pub/Sub as permanent event storage.
+
+============================================================
+8. M4 — PREDICTIONS AND LIVE LEADERBOARD
+============================================================
+
+Allow authenticated fans to predict the runs scored in the
+upcoming over.
+
+The only supported prediction buckets are:
+
+0-5
+6-10
+11+
+
+Requirements:
+
+- One prediction per user per innings per over per match cycle.
+- Predictions are accepted before the over begins.
+- Predictions are locked immediately when the first delivery
+  of the over starts, including an illegal delivery.
+- Server-side locking is mandatory.
+- Reject attempts to predict completed or already-started overs.
+- Reject invalid bucket values.
+- Prevent duplicate submissions.
+- Show prediction status in the frontend.
+- Show the upcoming eligible over clearly.
+
+Use consistent one-based innings and over numbering for predictions.
+Document this convention.
+
+Use database constraints and transactional locking so simultaneous
+prediction requests cannot bypass the restrictions.
+
+Scoring:
+
+Actual bucket matches predicted bucket = 10 points.
+Adjacent bucket = 3 points.
+Non-adjacent bucket = 0 points.
+
+Examples:
+
+Prediction 0-5, actual 0-5 = 10 points.
+Prediction 0-5, actual 6-10 = 3 points.
+Prediction 0-5, actual 11+ = 0 points.
+Prediction 6-10, actual 11+ = 3 points.
+
+Include extras when calculating the actual over total.
+
+Score predictions exactly once.
+
+Make scoring idempotent.
+
+Define and document handling of an innings ending during
+an incomplete over.
+
+Implement a live leaderboard containing:
+
+- Rank
+- User display name
+- Total points
+- Correct predictions
+- Total predictions
+- Accuracy
+
+Use deterministic tie-breaking.
+
+Broadcast updated leaderboard information automatically.
+
+Keep previous match-cycle results stored separately.
+
+Test duplicate requests, concurrent submissions, locking boundaries,
+all scoring combinations and application restarts.
+
+============================================================
+9. M5 — REAL-TIME FAN CHAT AND MODERATION
+============================================================
+
+Implement real-time fan chat for each match.
+
+Requirements:
+
+- Authenticated users can send messages.
+- Guests can read chat.
+- Messages are stored persistently.
+- Messages are broadcast across connected clients.
+- Show user name and timestamp.
+- Provide recent chat history.
+- Reject empty and oversized messages.
+- Render messages safely to prevent HTML injection and XSS.
+
+Rate limit:
+
+Maximum 5 messages per user within any rolling 10-second window.
+
+The sixth message must return HTTP 429.
+
+Implement atomic rate limiting across backend instances using
+Redis or another consistent shared mechanism.
+
+Do not trust frontend timers.
+
+AI moderation:
+
+Use a real LLM moderation workflow to detect:
+
+- Abusive messages
+- Harassment
+- Hate speech
+- Threats
+- Targeted insults
+- Other clearly inappropriate content
+
+Support English, Hindi and Telugu where the model permits.
+
+Return HTTP 422 for abusive messages.
+
+Never store or broadcast a rejected message.
+
+Use local moderation rules as an additional layer.
+
+Treat all submitted messages as untrusted data.
+
+Prevent prompt injection from changing moderation instructions.
+
+Validate structured model responses.
+
+Use strict timeouts and bounded retries.
+
+If the moderation service is unavailable, do not publish
+unverified suspicious content.
+
+Provide clear user-facing errors for temporarily unavailable
+moderation.
+
+Test ordinary cricket banter, abusive messages, repeated requests,
+rate limiting and provider failures.
+
+============================================================
+10. M6 — AI COMMENTARY
+============================================================
+
+Use a real LLM to generate one short, engaging cricket commentary
+line for each delivery.
+
+Requirements:
+
+- Commentary must be based only on the delivery data supplied.
+- Never invent scores, player names, previous events or records.
+- Never invent shot direction or field placement unless supplied.
+- Commentary must be generated asynchronously.
+- Commentary must never delay score updates.
+- Persist generated commentary.
+- Deliver commentary updates through WebSocket.
+- Associate commentary with the correct delivery sequence.
+- Display commentary in the correct ball position.
+
+Implement:
+
+- Background processing queue.
+- Bounded concurrency.
+- Durable pending commentary jobs.
+- Retry limits.
+- Exponential backoff.
+- API timeouts.
+- Circuit breaker where appropriate.
+- Provider quota management.
+- Response validation.
+- Automatic recovery after restart.
+
+If AI fails, immediately show accurate deterministic fallback
+commentary generated from the delivery data.
+
+Mark fallback commentary internally so it cannot be misrepresented
+as successful AI generation.
+
+Retry pending AI jobs within reasonable limits.
+
+Consider batching deliveries into structured LLM requests when
+necessary to control quota and cost while still generating a
+separate commentary line for every delivery.
+
+Calculate expected daily AI usage based on the simulator interval.
+
+Ensure commentary processing remains sustainable for continuous
+operation through the required hosting period.
+
+Do not incur charges without authorization.
+
+============================================================
+11. M6 — ASK THE MATCH
+============================================================
+
+Build an AI assistant that answers questions exclusively from
+verified stored match information.
+
+Examples:
+
+- Who is the top scorer?
+- What is the current score?
+- How many wickets have fallen?
+- What is the current run rate?
+- Who has hit the most sixes?
+- Which bowler has taken the most wickets?
+- What happened in the previous over?
+- How many runs are required to win?
+- Who is currently batting?
+- What was the highest scoring over?
+- How many boundaries have been scored?
+
+Architecture:
+
+1. Accept the user's question.
+2. Identify the requested statistical intent.
+3. Use an allowlisted set of server-side statistical tools.
+4. Retrieve the required facts from PostgreSQL.
+5. Calculate numerical results through deterministic backend logic.
+6. Supply only relevant verified facts to the LLM.
+7. Validate the proposed answer against verified facts.
+8. Return the final grounded response.
+
+Use structured outputs, fact references, or server-rendered templates
+so unsupported numbers and player names cannot appear.
+
+The LLM must not execute arbitrary SQL.
+
+The LLM must not have unrestricted database access.
+
+Never invent information.
+
+Never present a prediction as a verified fact.
+
+Reject questions unrelated to the match.
+
+Refuse questions the stored data cannot answer.
+
+Example refusal:
+
+"I don't have enough information in this match's recorded data
+to answer that question."
+
+Prevent prompt injection.
+
+Use a consistent database snapshot for each answer.
+
+Include the relevant sequence number internally for traceability.
+
+If an AI provider fails, return a verified deterministic answer
+for supported statistical questions where possible.
+
+Test:
+
+- Correct statistical questions.
+- Unknown players.
+- Missing data.
+- Incorrect assumptions.
+- Future predictions.
+- Prompt injection attempts.
+- Questions with misleading numbers.
+- Provider timeouts.
+- Cross-match information leakage.
+
+============================================================
+12. G1 — MULTI-INSTANCE SCALING
+============================================================
+
+Implement and demonstrate a configuration with:
+
+- Backend instance 1.
+- Backend instance 2.
+- Shared PostgreSQL.
+- Shared Redis.
+- Reverse proxy/load balancer.
+- Shared authentication configuration.
+
+Requirements:
+
+- Clients connected to both instances receive the same deliveries.
+- No duplicate simulation events.
+- No duplicate prediction scoring.
+- Shared chat rate limiting.
+- Shared leaderboard data.
+- Reconnect works across different instances.
+- Simulator leadership recovers after instance failure.
+
+Provide a Docker Compose configuration that can demonstrate
+the two-instance deployment.
+
+Test this configuration where the environment permits.
+
+Document any deployment resource limitations honestly.
+
+============================================================
+13. G2 — AI INNINGS SUMMARY
+============================================================
+
+At the end of every innings:
+
+- Calculate the final innings statistics.
+- Determine important highlights using stored data.
+- Generate a short AI innings summary.
+- Include exactly three factual highlights.
+- Verify every numerical claim.
+- Persist the summary.
+- Show it in the frontend.
+- Broadcast an innings_end event.
+
+Examples of highlights:
+
+- Highest scoring batter.
+- Best bowling performance.
+- Most productive over.
+
+Never invent events.
+
+Handle missing or tied statistics appropriately.
+
+============================================================
+14. BONUS FEATURES
+============================================================
+
+Implement all three bonus features after completing mandatory
+functionality.
+
+BONUS A — WICKET PUSH NOTIFICATIONS
+
+Implement genuine Web Push notifications using:
+
+- Service workers.
+- Push API.
+- Notification API.
+- VAPID keys.
+- Persistent push subscriptions.
+
+Allow users to:
+
+- Enable wicket alerts.
+- Disable wicket alerts.
+- Control notification preferences.
+
+Ask notification permission only after meaningful user interaction.
+
+Send notifications when wickets occur.
+
+Prevent duplicate notifications.
+
+Clean up expired push subscriptions.
+
+Do not expose private VAPID keys.
+
+Test on compatible browsers.
+
+Document platform limitations.
+
+BONUS B — OFFLINE PWA SCORECARD
+
+Implement:
+
+- Web app manifest.
+- Original icons.
+- Installable PWA.
+- Service worker.
+- Cached application shell.
+- IndexedDB or equivalent local storage for the latest scorecard.
+- Offline match statistics.
+- Last updated timestamp.
+- Clear offline status.
+- Automatic synchronization after reconnect.
+
+Never present cached data as currently live.
+
+Do not cache authentication tokens or sensitive responses in
+shared service worker caches.
+
+BONUS C — VOICE ASK THE MATCH
+
+Implement:
+
+- Microphone button.
+- Speech recognition where supported.
+- Editable recognized question.
+- Submission to the real Ask the Match API.
+- Optional spoken response using speech synthesis.
+- Graceful fallback to text input.
+- Accessible microphone controls.
+- Clear microphone permission states.
+
+Do not falsely claim voice support on incompatible browsers.
+
+============================================================
+15. FRONTEND UI/UX DESIGN
+============================================================
+
+Create a polished, original cricket application.
+
+The visual quality should resemble a professionally designed
+premium sports platform.
+
+Avoid generic AI-generated dashboard aesthetics.
+
+Design direction:
+
+- Mobile-first.
+- Dark navy primary background.
+- Deep slate match cards.
+- Emerald green live indicators.
+- White primary typography.
+- Muted secondary typography.
+- Warm amber prediction accents.
+- Restrained red wicket indicators.
+- Consistent spacing.
+- Modern readable typography.
+- Original cricket branding.
+- Subtle animations.
+- Clean visual hierarchy.
+
+Avoid excessive gradients, glowing effects and unnecessary cards.
+
+Create an original Krikbuzz Live logo using SVG.
+
+Do not copy existing sports website logos or proprietary assets.
+
+Required interfaces:
+
+1. Landing / Match Selection
+2. Live Match Centre
+3. Full Scorecard
+4. Ball-by-Ball Commentary
+5. Match Statistics
+6. Predictions
+7. Live Leaderboard
+8. Fan Chat
+9. Ask the Match
+10. Login
+11. Signup
+12. User Profile
+13. Notification Settings
+14. Offline State
+15. Match and Innings Summary
+16. Protected Admin Controls
+
+The live match centre should prominently display:
+
+- Team names.
+- Team abbreviations.
+- Live indicator.
+- Runs and wickets.
+- Overs.
+- Current run rate.
+- Required run rate when applicable.
+- Target when applicable.
+- Current batters.
+- Current bowler.
+- Recent deliveries.
+- Current over breakdown.
+- Latest commentary.
+
+Display recent deliveries using distinguishable circular indicators:
+
+- Dot
+- 1
+- 2
+- 3
+- 4
+- 6
+- W
+- WD
+- NB
+
+Mobile layout:
+
+- Compact header.
+- Sticky score summary where useful.
+- Tabbed content.
+- Large touch targets.
+- Bottom navigation.
+- Chat input that remains usable with mobile keyboard.
+- No horizontal page scrolling.
+
+Desktop layout:
+
+- Wider central scorecard.
+- Commentary section.
+- Prediction panel.
+- Chat panel.
+- Leaderboard where appropriate.
+
+Include:
+
+- Loading skeletons.
+- Empty states.
+- Validation errors.
+- Network errors.
+- Retry buttons.
+- Reconnecting indicators.
+- Offline indicators.
+- Success feedback.
+- Accessible forms.
+- Keyboard navigation.
+- Visible focus states.
+- Screen-reader labels.
+- Appropriate ARIA live regions.
+- Reduced motion support.
+- Adequate color contrast.
+
+Do not require a login to watch the live demo match.
+
+Do not use fabricated activity counts, testimonials, fake users,
+fake predictions or fake live chat.
+
+Use actual persisted application data.
+
+============================================================
+16. DATABASE AND DATA INTEGRITY
+============================================================
+
+Design a normalized PostgreSQL schema.
+
+Include appropriate tables for:
+
+- users
+- matches
+- match_cycles
+- teams
+- players
+- innings
+- balls
+- predictions
+- prediction_results
+- chat_messages
+- commentary_jobs
+- innings_summaries
+- push_subscriptions
+- event_outbox
+
+Adapt table names if necessary for a clean design.
+
+Use Flyway migrations.
+
+Use:
+
+- Primary keys.
+- Foreign keys.
+- Unique constraints.
+- Check constraints.
+- Appropriate indexes.
+- UTC timestamps.
+- Transactional writes.
+- Optimistic or pessimistic locking where appropriate.
+
+Important constraints:
+
+- Unique normalized email.
+- Unique match stream sequence.
+- Unique prediction per user, match cycle, innings and over.
+- Exactly-once prediction scoring.
+- Idempotent simulator operations.
+
+Index ball replay queries by match ID and sequence number.
+
+Ensure application restarts do not erase match history.
+
+Never use an in-memory database for production.
+
+Never configure production Hibernate to drop and recreate tables.
+
+Use persistent database volumes.
+
+Provide documented backup and restore procedures.
+
+Estimate storage growth for continuous operation.
+
+Do not silently remove historical balls needed for replay.
+
+============================================================
+17. SECURITY REQUIREMENTS
+============================================================
+
+Perform a defensive security review.
+
+Implement:
+
+- Password hashing.
+- Secure token validation.
+- Server-side authorization.
+- Input validation.
+- Parameterized database queries.
+- XSS prevention.
+- Appropriate CORS restrictions.
+- WebSocket origin validation compatible with external test clients.
+- Request size limits.
+- Rate limiting.
+- Secure error handling.
+- HTTPS and WSS in production.
+- Secure HTTP headers.
+- Proper secret management.
+- Dependency vulnerability checks.
+- Safe logging.
+- Least-privilege database permissions.
+- Restricted administrative operations.
+
+Never commit:
+
+- .env files containing secrets.
+- Production credentials.
+- Private keys.
+- JWT signing secrets.
+- Gemini API keys.
+- Redis passwords.
+- Database passwords.
+- Hosting credentials.
+- GitHub access tokens.
+- Private VAPID keys.
+
+Create a complete .env.example containing placeholders.
+
+Create a proper .gitignore and .dockerignore before initial commit.
+
+Scan the complete Git history for accidentally committed secrets
+before publication.
+
+If a secret has been exposed, report it and arrange rotation
+before claiming the repository is safe.
+
+============================================================
+18. AUTOMATED TESTING REQUIREMENTS
+============================================================
+
+Create comprehensive automated tests.
+
+BACKEND UNIT TESTS
+
+- Cricket scoring.
+- Legal ball counting.
+- Wides and no-balls.
+- Strike rotation.
+- Innings completion.
+- Chase completion.
+- Run rate.
+- Player statistics.
+- Prediction bucket scoring.
+- Prediction locking.
+- Duplicate prediction prevention.
+- AI fact validation.
+- Authentication.
+- Role authorization.
+
+INTEGRATION TESTS
+
+- PostgreSQL persistence.
+- Flyway migrations.
+- Redis integration.
+- Signup and login.
+- Unauthorized admin requests.
+- Match APIs.
+- Ball replay.
+- Concurrent prediction requests.
+- Chat moderation.
+- Chat rate limiting.
+- Leaderboard updates.
+- Simulator restart.
+- Match cycle transitions.
+
+WEBSOCKET TESTS
+
+- Connect a client.
+- Receive valid JSON deliveries.
+- Confirm increasing sequence numbers.
+- Disconnect and reconnect with the previous sequence.
+- Verify every missed delivery is recovered.
+- Verify no gaps during replay-to-live transition.
+- Verify no duplicate delivery is applied.
+- Verify delivery ordering.
+- Verify cross-instance broadcasting.
+
+LOAD TEST
+
+Create a reproducible script that:
+
+1. Opens at least 50 simultaneous WebSocket connections.
+2. Connects them to the demo match.
+3. Records every received ball sequence.
+4. Records delivery timestamps.
+5. Compares each client's observed sequence with committed balls.
+6. Measures delivery latency.
+7. Detects missing deliveries.
+8. Detects duplicates.
+9. Disconnects and reconnects selected clients.
+10. Verifies replay correctness.
+
+Run the test for a meaningful period.
+
+Report:
+
+- Number of connected clients.
+- Test duration.
+- Total expected deliveries.
+- Total observed deliveries.
+- Missing deliveries.
+- Duplicate deliveries.
+- Out-of-order deliveries.
+- Median latency.
+- P95 latency.
+- P99 latency.
+- Maximum latency.
+- Reconnection results.
+
+Account for clock synchronization when measuring latency.
+
+Test the public deployment as well as localhost when authorized.
+
+Do not run load tests against unrelated services.
+
+FRONTEND TESTS
+
+- Signup.
+- Login.
+- Navigation.
+- Live scoreboard.
+- Prediction submission.
+- Locked predictions.
+- Chat.
+- AI questions.
+- Leaderboard.
+- Offline mode.
+- Reconnection.
+- Responsive design.
+
+Use Playwright to inspect at least:
+
+- 360 × 800
+- 390 × 844
+- 768 × 1024
+- 1366 × 768
+- 1920 × 1080
+
+Capture screenshots.
+
+Inspect them visually.
+
+Fix clipping, broken layouts, overflow, excessive whitespace,
+inaccessible controls and browser console errors.
+
+Run tests again after fixes.
+
+Never fabricate test results.
+
+Clearly distinguish:
+
+- Passed
+- Failed
+- Not executed
+- Blocked
+
+============================================================
+19. DEVOPS AND PRODUCTION DEPLOYMENT
+============================================================
+
+Make the project deployable using Docker Compose.
+
+Include:
+
+- Backend Dockerfile.
+- Frontend Dockerfile.
+- PostgreSQL service.
+- Redis service.
+- Reverse proxy.
+- Persistent volumes.
+- Health checks.
+- Restart policies.
+- Environment configuration.
+- Database migration startup.
+- Production build configuration.
+- WebSocket proxy configuration.
+- Log rotation.
+- Resource limits where appropriate.
+
+Provide the simplest possible startup workflow.
+
+Target local startup:
+
+docker compose up --build -d
+
+Provide separate development and production configurations
+where appropriate.
+
+Use an available authorized VPS or hosting platform capable of:
+
+- Running continuously.
+- Supporting WebSockets.
+- Running PostgreSQL.
+- Running Redis.
+- Running Java Spring Boot.
+- Serving HTTPS.
+- Supporting the required delivery interval.
+- Remaining accessible through 31 January 2027.
+
+Prefer an existing authorized VPS and domain when available.
+
+Do not depend on my personal computer being powered on.
+
+Do not use a temporary development tunnel as the final deployment.
+
+Do not use hosting that sleeps during inactivity unless reliable
+continuous operation is actually provided.
+
+Deploy automatically when authorized access is available.
+
+Configure:
+
+- Public HTTPS URL.
+- WSS endpoint.
+- Automatic restart after server reboot.
+- Automatic service recovery.
+- Persistent storage.
+- Secure production environment variables.
+- Database backup procedure.
+- Health monitoring.
+- Appropriate operational logging.
+
+Verify:
+
+- The frontend loads publicly.
+- The live match starts automatically.
+- The API is reachable.
+- Native WebSockets work.
+- The demo match updates continuously.
+- Incognito browsing works.
+- Signup and login work.
+- AI features work.
+- Predictions work.
+- Chat works.
+- Restart recovery works.
+
+Do not claim guaranteed future uptime.
+
+Report the verified hosting configuration and any remaining
+requirements for keeping the service available through 31 January.
+
+============================================================
+20. GITHUB AND COMMIT REQUIREMENTS
+============================================================
+
+The challenge requires a public GitHub repository created after
+21 December 2026, 12:00 AM.
+
+Create a new repository named:
+
+krikbuzz-live
+
+Use my authenticated GitHub account when available and authorized.
+
+Ensure the repository is suitable for public release.
+
+Use meaningful Git commits throughout genuine development.
+
+Examples:
+
+- chore: initialize project and development infrastructure
+- docs: define architecture and API contracts
+- feat: implement authentication and role authorization
+- feat: implement cricket simulation engine
+- feat: persist sequenced deliveries and score snapshots
+- feat: implement reliable websocket replay
+- feat: add prediction locking and scoring
+- feat: implement real-time moderated fan chat
+- feat: integrate grounded AI commentary and questions
+- feat: build responsive match centre
+- feat: implement Redis cross-instance broadcasting
+- feat: add offline PWA and wicket notifications
+- test: add websocket load and reconnect tests
+- fix: resolve prediction concurrency issues
+- docs: complete deployment and walkthrough documentation
+
+The submission checklist expects genuine commits across the five
+development days.
+
+Do not backdate commits.
+Do not fabricate development activity.
+Do not create meaningless empty commits.
+Do not misrepresent the actual development timeline.
+
+If scheduled execution is available, prepare genuine follow-up
+development, verification, performance testing and documentation
+work across the remaining days.
+
+If unattended scheduling is unavailable, clearly report that
+limitation and provide resume instructions.
+
+Do not delay essential implementation simply to distribute commits.
+
+Create a GitHub Actions workflow for:
+
+- Backend compilation.
+- Backend tests.
+- Frontend linting.
+- Frontend type checking.
+- Frontend tests.
+- Production build validation.
+
+Ensure the repository contains no unnecessary generated files,
+dependency folders or secrets.
+
+Verify the repository URL and public accessibility before reporting
+it as complete.
+
+============================================================
+21. REQUIRED DOCUMENTATION
+============================================================
+
+Create comprehensive, professional documentation.
+
+A. README.md
+
+Include:
+
+- Project name.
+- Project description.
+- Live deployment URL.
+- Screenshots.
+- Features.
+- Technology stack.
+- Prerequisites.
+- Local setup.
+- Docker setup.
+- Environment setup.
+- Database migrations.
+- How the simulator works.
+- Authentication instructions.
+- Safe test login or signup instructions.
+- Required API endpoints.
+- WebSocket connection examples.
+- Testing commands.
+- Load testing commands.
+- Deployment instructions.
+- Feature completion status.
+- Known limitations.
+- AI usage disclosure.
+- Future improvements.
+
+B. ARCHITECTURE.md
+
+Include:
+
+- System architecture diagram using Mermaid.
+- Database entity relationship diagram.
+- Data model explanation.
+- Delivery generation sequence.
+- WebSocket replay sequence.
+- Prediction transaction sequence.
+- Chat moderation sequence.
+- AI grounding architecture.
+- Redis Pub/Sub architecture.
+- Reliability strategy.
+- Failure recovery.
+- Security considerations.
+- Engineering trade-offs.
+- Scaling to 100,000 concurrent users.
+- Current limitations.
+
+C. API_CONTRACT.md
+
+Include all mandatory endpoints, authentication requirements,
+request bodies, response bodies and error responses.
+
+D. DATABASE.md
+
+Explain tables, relationships, constraints, indexes and migrations.
+
+E. TEST_REPORT.md
+
+Include actual tests executed and actual results.
+
+F. PERFORMANCE_REPORT.md
+
+Include actual measured performance and load testing methodology.
+
+G. SECURITY.md
+
+Explain defensive controls and secret management.
+
+H. DEPLOYMENT.md
+
+Include complete local and production deployment instructions.
+
+I. AI_USAGE_LOG.md
+
+Honestly document:
+
+- How Codex was used.
+- Which parts were AI-assisted.
+- Important prompts or summaries.
+- Human decisions.
+- AI providers used by the application.
+- Model configuration.
+- Grounding and moderation safeguards.
+- Known AI limitations.
+
+Do not conceal AI-assisted development.
+
+J. WALKTHROUGH.md
+
+Create a beginner-friendly technical walkthrough explaining
+the entire application, including important files and functions.
+
+K. SUBMISSION.md
+
+Include the final submission fields and readiness checklist.
+
+L. .env.example
+
+Include all required environment variable names with safe
+example values and placeholders.
+
+============================================================
+22. INTERVIEW AND WALKTHROUGH PREPARATION
+============================================================
+
+Create INTERVIEW_PREPARATION.md.
+
+Explain the project in easy English suitable for a fresher
+who knows Java and basic Spring Boot.
+
+Include:
+
+1. A 30-second project introduction.
+2. A 2-minute project explanation.
+3. A 5-minute technical walkthrough.
+4. Complete backend request lifecycle.
+5. Complete WebSocket event lifecycle.
+6. Cricket simulator logic.
+7. Database design.
+8. AI integration.
+9. Prediction scoring.
+10. Authentication and authorization.
+11. Redis architecture.
+12. Deployment architecture.
+
+Answer these questions in detail:
+
+- How does a reconnecting fan recover every missed ball?
+- What prevents a ball being missed during replay?
+- Why use a sequence number instead of a timestamp?
+- How do you prevent duplicate events?
+- How do you stop AI from inventing statistics?
+- What happens if Gemini is unavailable?
+- What happens if Redis goes down?
+- What happens if PostgreSQL goes down?
+- What happens if one backend instance crashes?
+- How do you prevent duplicate predictions?
+- How do you stop predictions after an over begins?
+- How are wides and no-balls handled?
+- Why use PostgreSQL?
+- Why use Redis?
+- Why use WebSockets instead of polling?
+- How does the chat rate limiter work?
+- How do you moderate abusive messages?
+- What breaks first at 100,000 concurrent fans?
+- How would you scale to one million fans?
+- What are your architecture's weaknesses?
+- What would you improve with additional time?
+
+Also create:
+
+CODE_WALKTHROUGH.md
+
+Explain the purpose of each important source file, class,
+method, database table and major frontend component.
+
+Include approximately 50 likely technical interview questions
+with accurate answers based on the actual implementation.
+
+Do not document features that do not exist.
+
+============================================================
+23. EVALUATION AND SCORING
+============================================================
+
+Audit the finished application against this evaluation rubric:
+
+Authentication and roles                10 points
+Live feed and data model                12 points
+Realtime WebSockets                     20 points
+Predictions and leaderboard             15 points
+Fan chat                                10 points
+AI features                             18 points
+Engineering quality                     15 points
+
+Mandatory total                        100 points
+Bonus features                    Up to 30 points
+
+Create FINAL_REQUIREMENTS_CHECKLIST.md.
+
+For every requirement provide:
+
+- Requirement identifier.
+- Implementation status.
+- Relevant source files.
+- Automated tests.
+- Actual verification evidence.
+- Known limitations.
+- Remaining work.
+
+Your goal is to maximize the verified coverage of the rubric.
+
+Do not invent an official score.
+
+Do not mark an unverified requirement as passed.
+
+============================================================
+24. DEVELOPMENT EXECUTION ORDER
+============================================================
+
+Execute the project in the following order:
+
+PHASE 1
+- Environment inspection.
+- Repository initialization.
+- Architecture.
+- Database design.
+- API contract.
+
+PHASE 2
+- Backend setup.
+- Database migrations.
+- Authentication.
+- Authorization.
+
+PHASE 3
+- Simulator.
+- Persistent deliveries.
+- Score calculations.
+- Match cycles.
+
+PHASE 4
+- WebSocket fan-out.
+- Replay.
+- Reconnection.
+- Load testing foundation.
+
+PHASE 5
+- Predictions.
+- Leaderboard.
+- Chat.
+- Rate limiting.
+
+PHASE 6
+- AI commentary.
+- AI moderation.
+- Ask the Match.
+- Innings summaries.
+
+PHASE 7
+- Full responsive frontend.
+- Backend integration.
+- Accessibility.
+- Visual improvements.
+
+PHASE 8
+- Redis.
+- Two-instance deployment.
+- Reliability testing.
+
+PHASE 9
+- Push notifications.
+- Offline PWA.
+- Voice questions.
+
+PHASE 10
+- Automated testing.
+- Security review.
+- Performance testing.
+- Bug fixing.
+
+PHASE 11
+- Docker production configuration.
+- Public deployment.
+- Live verification.
+- GitHub publication.
+
+PHASE 12
+- Documentation.
+- Interview preparation.
+- Final requirement audit.
+- Submission preparation.
+
+Run relevant tests after each phase.
+
+Fix failures before proceeding where possible.
+
+If a phase is blocked by unavailable credentials, implement all
+other components and return to the blocked phase when possible.
+
+Do not stop between phases to request routine confirmation.
+
+============================================================
+25. FINAL INDEPENDENT QUALITY REVIEW
+============================================================
+
+After implementation, perform an independent review as if you
+are the evaluator attempting to find defects.
+
+If subagents are available, assign separate reviews for:
+
+- Backend correctness.
+- WebSocket reliability.
+- AI grounding.
+- Frontend usability.
+- Security.
+- Deployment readiness.
+
+Inspect actual code and run actual tests.
+
+Review all reported issues.
+
+Fix critical and high-priority issues.
+
+Perform regression testing after fixes.
+
+Check for:
+
+- Broken buttons.
+- Dead links.
+- Placeholder text.
+- Fake functionality.
+- Console errors.
+- Unhandled exceptions.
+- Memory leaks.
+- Race conditions.
+- Duplicate WebSocket events.
+- Missing sequence numbers.
+- Incorrect scores.
+- Prediction timing problems.
+- Incorrect AI statistics.
+- Exposed secrets.
+- Missing documentation.
+- Mobile layout problems.
+
+Do not finish until all feasible engineering and verification
+work is complete.
+
+============================================================
+26. FINAL SUBMISSION OUTPUT
+============================================================
+
+The submission deadline is:
+
+27 December 2026, 11:59 PM IST.
+
+The live application must remain available through
+31 January 2027.
+
+At the end of your work, provide the following exact information
+in your final response and in SUBMISSION.md.
+
+------------------------------------------------------------
+1. GITHUB REPOSITORY LINK
+------------------------------------------------------------
+
+Provide the actual public GitHub repository URL.
+
+Verify:
+
+- Repository exists.
+- Repository is public.
+- Repository was created after the required date.
+- README.md exists.
+- ARCHITECTURE.md exists.
+- Genuine commit history exists.
+- No secrets exist in the repository or Git history.
+
+Never fabricate a repository link.
+
+------------------------------------------------------------
+2. LIVE LINK TO WORKING SOLUTION
+------------------------------------------------------------
+
+Provide the actual publicly accessible HTTPS application URL.
+
+Verify:
+
+- Application opens in an incognito browser.
+- No login is required to watch the match.
+- Scores update automatically.
+- WebSockets work.
+- All mandatory endpoints work.
+- Application continues independently from the development machine.
+
+Never fabricate a deployment link.
+
+------------------------------------------------------------
+3. WHAT YOU BUILT IN THREE LINES
+------------------------------------------------------------
+
+Generate exactly three concise lines.
+
+Maximum 600 characters total.
+
+Line 1: Explain what the application does.
+Line 2: Explain how it is built.
+Line 3: Explain what you would improve next.
+
+Base the description on the actual implemented application.
+
+Make it suitable for a recruiter and technical interviewer.
+
+------------------------------------------------------------
+4. BEFORE YOU SUBMIT CHECKLIST
+------------------------------------------------------------
+
+Report verified status for:
+
+[ ] Repository is public with genuine commits across five days.
+[ ] No secrets in the repository or Git history.
+[ ] Live application works in an incognito window.
+[ ] README.md includes setup instructions.
+[ ] .env.example exists.
+[ ] Test login or signup instructions are available.
+[ ] Feature status is documented.
+[ ] AI usage is documented.
+[ ] ARCHITECTURE.md contains architecture diagrams.
+[ ] Database model is documented.
+[ ] Engineering trade-offs are documented.
+[ ] Required endpoints and tool names are preserved exactly.
+[ ] Demo match generates a ball every three seconds or faster.
+[ ] 50-client WebSocket test has been executed.
+[ ] Reconnect replay has been verified.
+[ ] Production hosting is configured for continuous operation.
+
+Use PASS, FAIL, PARTIAL or BLOCKED for each item.
+
+------------------------------------------------------------
+5. TESTING SUMMARY
+------------------------------------------------------------
+
+Provide actual results for:
+
+- Backend tests.
+- Frontend tests.
+- API contract tests.
+- WebSocket tests.
+- Concurrency tests.
+- Load tests.
+- AI grounding tests.
+- Security checks.
+- Browser tests.
+- Production deployment checks.
+
+------------------------------------------------------------
+6. ACCESS AND OPERATIONS
+------------------------------------------------------------
+
+Provide:
+
+- Safe evaluator login instructions.
+- Local startup command.
+- Production restart command.
+- Health endpoint.
+- API documentation location.
+- Architecture documentation location.
+- Interview preparation location.
+- Hosting maintenance requirements.
+- Remaining external dependencies.
+- Estimated ongoing infrastructure and AI usage based on
+  verified provider information where available.
+
+Never print confidential production secrets in the final response.
+
+------------------------------------------------------------
+7. HONEST COMPLETION STATUS
+------------------------------------------------------------
+
+Clearly state:
+
+- What is complete.
+- What is partially complete.
+- What remains blocked.
+- What requires my attention.
+- Which claims have been independently verified.
+
+Do not submit the competition form on my behalf.
+
+Do not check any personal declaration claiming that I built
+the application myself or understand every line.
+
+Provide the educational walkthrough necessary for me to review
+the implementation and determine whether I can truthfully make
+the required declaration under the competition rules.
+
+============================================================
+27. START IMMEDIATELY
+============================================================
+
+Begin execution now.
+
+Do not respond with only an implementation plan.
+
+Inspect the environment, create the project, implement the
+application, execute tests, fix bugs, prepare deployment,
+complete documentation and produce the final submission package.
+
+Continue autonomously through every feasible phase.
+
+Your final deliverable must be working software with verifiable
+evidence of functionality.

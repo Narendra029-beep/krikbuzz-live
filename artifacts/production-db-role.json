@@ -1,0 +1,13 @@
+﻿{
+    "test":  "Production PostgreSQL initialization",
+    "databaseVersion":  "17.12",
+    "role":  {
+                 "rolname":  "krikbuzz",
+                 "rolsuper":  "f",
+                 "rolcreatedb":  "f",
+                 "rolcreaterole":  "f"
+             },
+    "ddlAndInsertPassed":  true,
+    "passed":  true,
+    "environment":  "Isolated ephemeral tmpfs PostgreSQL container; no production data used"
+}

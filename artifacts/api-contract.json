@@ -1,0 +1,104 @@
+{
+  "baseUrl": "http://localhost:8080",
+  "results": [
+    {
+      "name": "health",
+      "status": "PASS",
+      "detail": null,
+      "milliseconds": 1638.36
+    },
+    {
+      "name": "matches",
+      "status": "PASS",
+      "detail": null,
+      "milliseconds": 83.18
+    },
+    {
+      "name": "replay",
+      "status": "PASS",
+      "detail": {
+        "committedBalls": 1,
+        "highestSeq": 1
+      },
+      "milliseconds": 122.1
+    },
+    {
+      "name": "signup",
+      "status": "PASS",
+      "detail": null,
+      "milliseconds": 5439.7
+    },
+    {
+      "name": "role_escalation",
+      "status": "PASS",
+      "detail": null,
+      "milliseconds": 297.68
+    },
+    {
+      "name": "duplicate_signup",
+      "status": "PASS",
+      "detail": null,
+      "milliseconds": 196.43
+    },
+    {
+      "name": "login",
+      "status": "PASS",
+      "detail": null,
+      "milliseconds": 1151.98
+    },
+    {
+      "name": "wrong_password",
+      "status": "PASS",
+      "detail": null,
+      "milliseconds": 921.25
+    },
+    {
+      "name": "authorization",
+      "status": "PASS",
+      "detail": null,
+      "milliseconds": 130.22
+    },
+    {
+      "name": "leaderboard",
+      "status": "PASS",
+      "detail": null,
+      "milliseconds": 51.76
+    },
+    {
+      "name": "validation",
+      "status": "PASS",
+      "detail": null,
+      "milliseconds": 657.4
+    },
+    {
+      "name": "concurrent_prediction",
+      "status": "PASS",
+      "detail": {
+        "concurrentRequests": 8,
+        "accepted": 1,
+        "conflicts": 7
+      },
+      "milliseconds": 688.72
+    },
+    {
+      "name": "ask",
+      "status": "PASS",
+      "detail": null,
+      "milliseconds": 233.37
+    },
+    {
+      "name": "unknown_match",
+      "status": "PASS",
+      "detail": null,
+      "milliseconds": 21.94
+    },
+    {
+      "name": "moderated_chat",
+      "status": "BLOCKED",
+      "detail": "Opt-in real AI provider verification not requested"
+    }
+  ],
+  "passed": 14,
+  "failed": 0,
+  "blocked": 1
+}

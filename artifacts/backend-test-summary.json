@@ -1,0 +1,84 @@
+{
+  "status": "PASS",
+  "scope": "Latest result per suite; full suite plus targeted regression, not double-counted.",
+  "totals": {
+    "tests": 41,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "suites": [
+    {
+      "name": "com.krikbuzz.live.AiServiceTest",
+      "tests": "8",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "12.723",
+      "timestamp": null
+    },
+    {
+      "name": "com.krikbuzz.live.ApiIntegrationTest",
+      "tests": "9",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "26.861",
+      "timestamp": null
+    },
+    {
+      "name": "com.krikbuzz.live.CricketTest",
+      "tests": "8",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "0.546",
+      "timestamp": null
+    },
+    {
+      "name": "com.krikbuzz.live.InningsSummaryWorkerTest",
+      "tests": "2",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "0.041",
+      "timestamp": null
+    },
+    {
+      "name": "com.krikbuzz.live.MatchSummaryTest",
+      "tests": "2",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "0.028",
+      "timestamp": null
+    },
+    {
+      "name": "com.krikbuzz.live.PostgresIntegrationTest",
+      "tests": "9",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "16.767",
+      "timestamp": null
+    },
+    {
+      "name": "com.krikbuzz.live.PushNotificationsTest",
+      "tests": "2",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "0.02",
+      "timestamp": null
+    },
+    {
+      "name": "com.krikbuzz.live.ScorecardIntegrationTest",
+      "tests": "1",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "2.342",
+      "timestamp": null
+    }
+  ]
+}

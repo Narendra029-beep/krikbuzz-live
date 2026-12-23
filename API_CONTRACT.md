@@ -65,7 +65,8 @@ Ask question text is nonempty and at most 500 characters. Guest limit is 15 requ
 ## Additional endpoints
 
 - GET `/api/matches/:id`: complete snapshot, public.
-- GET `/api/matches/:id/summaries`: `{summaries:[{cycleId,innings,text,highlights,source}]}`, public, current cycle. Three factual highlights; source is disclosed.
+- GET `/api/matches/:id/scorecard`: `{cycleId,innings:Snapshot[]}`, public; includes persisted completed-innings player statistics and the current innings, in innings order.
+- GET `/api/matches/:id/summaries`: `{summaries:[{cycleId,innings,text,highlights,source}]}`, public, current cycle. Three factual highlights; source is disclosed. Optional asynchronous curation emits `type:"innings_summary"` with the same cycle/innings and verified facts.
 - GET `/api/push/key`: public `{enabled,publicKey}`. Disabled until VAPID is configured.
 - POST `/api/push/subscriptions`: authenticated `{endpoint,keys:{p256dh,auth}}` → `201 {id}`. Browser-generated subscription only; at most ten devices/user.
 - DELETE `/api/push/subscriptions`: authenticated `{endpoint}` → `{ok:true}`; only the current user's subscription is removed.
